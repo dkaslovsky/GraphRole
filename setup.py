@@ -10,7 +10,7 @@ with open('requirements.txt') as f:
 
 setup(
     name='graphrole',
-    version='1.1.1',
+    version='2.0.0',
     author='Daniel Kaslovsky',
     author_email='dkaslovsky@gmail.com',
     license='MIT',
