@@ -66,6 +66,17 @@ can be retrieved as a `pandas.DataFrame`:
 >>> role_extractor.role_percentage
 ```
 
+As of version 2.0.0, `role_extractor.node_role_factor` and `role_extractor.role_feature_factor` hold the
+NMF factors of the selected model, from which `roles` and `role_percentage` are computed. As in RolX [2],
+quantization is only used to compute description lengths for model selection; the quantized factors of the
+selected model are available as `node_role_factor_encoded` and `role_feature_factor_encoded`, with the
+selected number of bits as `n_bits`. Earlier versions returned the quantized factors.
+
+The NMF initialization is randomized; pass `random_state` for reproducible factors:
+```python
+>>> role_extractor = RoleExtractor(n_roles=None, random_state=0)
+```
+
 ### Node Attributes as User-Defined Features
 `GraphRole` uses predefined structural graph properties for constructing features. It is also possible, as of version 1.1.0, to optionally include numeric node attributes as features. Providing a graph annotated with node attributes to `GraphRole` allows a user to seed the recursive feature extraction process with user-defined features for each node.
 
