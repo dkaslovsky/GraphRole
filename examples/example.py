@@ -22,10 +22,10 @@ if __name__ == '__main__':
     #   these weights in its feature calculations and results will therefore differ from below.
     #
     # - The role calculations are slightly sensitive to the versions of scipy and scikit-learn used
-    #   for matrix factorization (NMF) and clustering (K-Means). The results below are obtained using
-    #   scipy==1.10.1 and scikit-learn==1.2.2, matching the original implementation of GraphRole. More
-    #   granular insight into previous version requirements can be found in the git history of
-    #   GraphRole's requirements.txt file.
+    #   for matrix factorization (NMF) and clustering (K-Means). The NMF initialization is also randomized,
+    #   so random_state is set below for reproducible results. The results below are obtained using
+    #   scipy==1.18.1 and scikit-learn==1.10.0. More granular insight into previous version requirements
+    #   can be found in the git history of GraphRole's requirements.txt file.
 
     # load the well known karate_club_graph from Networkx
     G = load_nx_karate_club_graph(weighted=False)
@@ -37,7 +37,7 @@ if __name__ == '__main__':
     print(features)
 
     # assign node roles
-    role_extractor = RoleExtractor(n_roles=None)
+    role_extractor = RoleExtractor(n_roles=None, random_state=0)
     role_extractor.extract_role_factors(features)
     node_roles = role_extractor.roles
     print('\nNode role assignments:')
