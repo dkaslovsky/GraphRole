@@ -18,7 +18,7 @@ A fundamental problem for learning on graphs is extracting meaningful features. 
 Please see [1, 2] for more technical details.
 
 ### Installation
-This package is hosted on PyPI and can be installed via `pip`:
+This package is hosted on PyPI and requires Python 3.10 or later. It can be installed via `pip`:
 ```
 $ pip install graphrole
 ```
@@ -26,8 +26,9 @@ To instead install from source:
 ```
 $ git clone https://github.com/dkaslovsky/GraphRole.git
 $ cd GraphRole
-$ python setup.py install
+$ pip install .
 ```
+Note that `pandas` 1.x is not compatible with `numpy` 2.x; if your environment pins `pandas` 1.x, also pin `numpy<2`.
 
 ### Example
 An example of `GraphRole` usage is found in the `examples` directory.  The notebook
@@ -35,7 +36,7 @@ An example of `GraphRole` usage is found in the `examples` directory.  The noteb
 (also available via [nbviewer](https://nbviewer.jupyter.org/github/dkaslovsky/GraphRole/blob/master/examples/example.ipynb))
 walks through feature extraction and role assignment for the well-known `karate_club_graph` that is included with `NetworkX`.  Recursive features are extracted and used to learn role assignments for each node in the graph.  The graph is shown above with each node colored corresponding to its role.
 
-The extracted roles reflect structural properties of the graph at the node level.  The nodes `0` and `33` (dark green) are central to the graph and are connected to many other nodes.  Nodes `1`, `2`, `3`, and `32` are assigned to a similar role (red).  In contrast, the roles colored as dark blue, light blue, and pink are found at the periphery of the graph.  Notably, nodes need not be near one another to be assigned to the same role; instead nodes with similar properties are grouped together across the graph by their role assignments.
+The extracted roles reflect structural properties of the graph at the node level.  The nodes `0` and `33` (dark green) are central to the graph and are connected to many other nodes.  Nodes `1`, `3`, and `32` (light blue) are also highly connected and are assigned to their own role.  The light green role (nodes `2`, `8`, `13`, `19`, `23`, `27`, and `31`) sits between these hubs and the rest of the graph.  In contrast, the roles colored as dark blue and pink are found at the periphery of the graph.  Notably, nodes need not be near one another to be assigned to the same role; instead nodes with similar properties are grouped together across the graph by their role assignments.
 
 Although not reflected by this example, weighted and directed graphs are also supported and will yield weighted and directed variants of the extracted features.
 

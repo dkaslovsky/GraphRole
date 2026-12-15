@@ -4,6 +4,7 @@ import numpy as np
 import pandas as pd
 
 from graphrole.roles.extract import RoleExtractor
+from graphrole.roles.factor import get_nmf_decomposition
 
 np.random.seed(0)
 
@@ -51,6 +52,17 @@ class TestRoles(unittest.TestCase):
             self.assertSetEqual(set(self.re.node_role_factor.columns), expected_roles)
             self.assertSetEqual(set(self.re.role_feature_factor.index), expected_roles)
             self.assertSetEqual(set(self.re.role_feature_factor.columns), expected_features)
+            # encoded factors and n_bits are also populated
+            self.assertIsInstance(self.re.n_bits, int)
+            pd.testing.assert_index_equal(
+                self.re.node_role_factor_encoded.index, self.re.node_role_factor.index
+            )
+            pd.testing.assert_index_equal(
+                self.re.node_role_factor_encoded.columns, self.re.node_role_factor.columns
+            )
+            pd.testing.assert_index_equal(
+                self.re.role_feature_factor_encoded.columns, self.re.role_feature_factor.columns
+            )
 
     def test_roles(self):
         # return None when extract_role_factors has not yet been called
@@ -111,15 +123,37 @@ class TestRoles(unittest.TestCase):
             factors.append(re.node_role_factor.values)
         np.testing.assert_array_equal(factors[0], factors[1])
 
-    def test__get_encoded_role_factors(self):
+    def test_encoded_factors_match_nmf_factors(self):
+        # the *_encoded factors are the quantization of the returned NMF factors
+        for kwargs in ({'n_roles': None}, {'n_roles': 3}):
+            re = RoleExtractor(random_state=0, **kwargs)
+            re.extract_role_factors(self.features)
+            G_encoded, F_encoded = re._encode_factors(
+                (re.node_role_factor.values, re.role_feature_factor.values), re.n_bits
+            )
+            np.testing.assert_array_equal(re.node_role_factor_encoded.values, G_encoded)
+            np.testing.assert_array_equal(re.role_feature_factor_encoded.values, F_encoded)
+
+    def test_random_state_reproducible_model_selection(self):
+        results = []
+        for _ in range(2):
+            re = RoleExtractor(n_roles=None, random_state=0)
+            re.extract_role_factors(self.features)
+            results.append((re.n_bits, re.node_role_factor, re.node_role_factor_encoded))
+        self.assertEqual(results[0][0], results[1][0])
+        pd.testing.assert_frame_equal(results[0][1], results[1][1])
+        pd.testing.assert_frame_equal(results[0][2], results[1][2])
+
+    def test__encode_factors(self):
         min_shape = min(self.features.shape)
         for n_roles in range(2, 4):
+            model = get_nmf_decomposition(self.features.values, n_roles, random_state=0)
             total_values = n_roles * min_shape
             for n_bits in range(1, 6):
                 expected_uniq_vals = 2**n_bits
                 if expected_uniq_vals <= total_values:
                     # enough samples exist to get role factors
-                    G, F = self.re._get_encoded_role_factors(self.features, n_roles, n_bits)
+                    G, F = self.re._encode_factors(model, n_bits)
                     uniq_vals_g = len(np.unique(G))
                     uniq_vals_f = len(np.unique(F))
                     self.assertTupleEqual(G.shape, (self.n_nodes, n_roles))
@@ -128,7 +162,7 @@ class TestRoles(unittest.TestCase):
                     self.assertLessEqual(uniq_vals_f, expected_uniq_vals)
                 else:
                     with self.assertRaises(ValueError):
-                        G, F = self.re._get_encoded_role_factors(self.features, n_roles, n_bits)
+                        G, F = self.re._encode_factors(model, n_bits)
 
     def test__rescale_costs(self):
         costs = np.full((3, 3), np.nan)

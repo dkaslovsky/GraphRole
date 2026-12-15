@@ -45,7 +45,7 @@ class RoleExtractor:
         self.n_bits: Optional[int] = None
 
     @property
-    def roles(self) -> Optional[Dict[Node, float]]:
+    def roles(self) -> Optional[Dict[Node, str]]:
         """
         Return dict mapping node to role
         """
@@ -70,8 +70,9 @@ class RoleExtractor:
         features: pd.DataFrame,
     ) -> None:
         """
-        Wrapper for extracting role factors from a node feature DataFrame
-        and returning factor DataFrames
+        Extract role factors from a node feature DataFrame and store them as DataFrames
+        in node_role_factor and role_feature_factor (NMF factors) and in
+        node_role_factor_encoded and role_feature_factor_encoded (quantized factors)
         :param features: DataFrame with rows of node features
         """
         if self.n_roles:
@@ -177,21 +178,6 @@ class RoleExtractor:
         n_bins = int(2**n_bits)
         G, F = model
         return encode(G, n_bins), encode(F, n_bins)
-
-    @staticmethod
-    def _get_encoded_role_factors(
-        features: pd.DataFrame,
-        n_roles: int,
-        n_bits: int,
-    ) -> FactorTuple:
-        """
-        Compute encoded NMF decomposition of feature DataFrame
-        :param features: DataFrame with rows of node features
-        :param n_roles: number of roles (rank of NMF decomposition)
-        :param n_bits: number of bits to use for encoding factor matrices
-        """
-        model = get_nmf_decomposition(features.values, n_roles)
-        return RoleExtractor._encode_factors(model, n_bits)
 
     @staticmethod
     def _rescale_costs(
